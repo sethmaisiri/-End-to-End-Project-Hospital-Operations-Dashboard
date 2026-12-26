@@ -1,6 +1,6 @@
 # Hospital Operations Analytics
 
-A SQL Server and Power BI project analysing emergency department waiting times, ward occupancy, and 30-day readmissions at **Pivotal General**, a fictional 140-bed hospital with ten wards.
+A SQL Server and Power BI project analyzing emergency department waiting times, ward occupancy, and 30-day readmissions at **Pivotal General**, a fictional 140-bed hospital with ten wards.
 
 The project covers a two-year period, from **January 2024 to December 2025**.
 
