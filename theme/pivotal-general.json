@@ -1,0 +1,183 @@
+{
+  "name": "Pivotal General",
+  "dataColors": [
+    "#0E9F9A",
+    "#0B2545",
+    "#F59E0B",
+    "#5B6B7B",
+    "#DC2626",
+    "#7FD1CC"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#13293D",
+  "tableAccent": "#0E9F9A",
+  "minimum": "#CDEFEA",
+  "center": "#F59E0B",
+  "maximum": "#DC2626",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 14,
+            "fontColor": {
+              "solid": {
+                "color": "#13293D"
+              }
+            }
+          }
+        ],
+        "subTitle": [
+          {
+            "show": false
+          }
+        ],
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": false,
+            "radius": 18
+          }
+        ]
+      }
+    },
+    "lineChart": {
+      "*": {
+        "dropShadow": [
+          {
+            "show": true,
+            "preset": "Custom",
+            "shadowDistance": 2,
+            "shadowBlur": 14,
+            "angle": 90,
+            "transparency": 88,
+            "color": {
+              "solid": {
+                "color": "#0B2545"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "clusteredBarChart": {
+      "*": {
+        "dropShadow": [
+          {
+            "show": true,
+            "preset": "Custom",
+            "shadowDistance": 2,
+            "shadowBlur": 14,
+            "angle": 90,
+            "transparency": 88,
+            "color": {
+              "solid": {
+                "color": "#0B2545"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "clusteredColumnChart": {
+      "*": {
+        "dropShadow": [
+          {
+            "show": true,
+            "preset": "Custom",
+            "shadowDistance": 2,
+            "shadowBlur": 14,
+            "angle": 90,
+            "transparency": 88,
+            "color": {
+              "solid": {
+                "color": "#0B2545"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "dropShadow": [
+          {
+            "show": true,
+            "preset": "Custom",
+            "shadowDistance": 2,
+            "shadowBlur": 14,
+            "angle": 90,
+            "transparency": 88,
+            "color": {
+              "solid": {
+                "color": "#0B2545"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "dropShadow": [
+          {
+            "show": true,
+            "preset": "Custom",
+            "shadowDistance": 2,
+            "shadowBlur": 14,
+            "angle": 90,
+            "transparency": 88,
+            "color": {
+              "solid": {
+                "color": "#0B2545"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lineClusteredColumnComboChart": {
+      "*": {
+        "dropShadow": [
+          {
+            "show": true,
+            "preset": "Custom",
+            "shadowDistance": 2,
+            "shadowBlur": 14,
+            "angle": 90,
+            "transparency": 88,
+            "color": {
+              "solid": {
+                "color": "#0B2545"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F4F7FA"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

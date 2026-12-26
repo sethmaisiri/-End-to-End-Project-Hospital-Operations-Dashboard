@@ -1,0 +1,11 @@
+ward_id,ward_name,department,bed_count
+W01,General Medicine A,General Medicine,20
+W02,General Medicine B,General Medicine,18
+W03,Surgery,Surgery,16
+W04,Orthopaedics,Orthopaedics,14
+W05,Cardiology,Cardiology,14
+W06,Respiratory,Respiratory,20
+W07,Elderly Care,Elderly Care,18
+W08,Paediatrics,Paediatrics,8
+W09,Maternity,Maternity,8
+W10,ICU,Intensive Care,4

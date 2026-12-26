@@ -1,0 +1,288 @@
+// Display folder: ER. Format: #,0
+Total ER Visits =
+COUNTROWS ( 'ER Visits' )
+
+// Display folder: ER. Format: 0
+Avg ER Wait (min) =
+AVERAGE ( 'ER Visits'[wait_min] )
+
+// Display folder: ER. Format: 0.0%
+% Over 4 Hours =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( 'ER Visits' ), 'ER Visits'[is_over_4h] = 1 ),
+    CALCULATE ( COUNTROWS ( 'ER Visits' ), 'ER Visits'[is_valid_time] = 1 )
+)
+
+// Display folder: ER. Format: #,0
+LWBS Visits =
+CALCULATE ( COUNTROWS ( 'ER Visits' ), 'ER Visits'[is_lwbs] = 1 )
+
+// Display folder: ER. Format: 0.0%
+% LWBS =
+DIVIDE ( [LWBS Visits], [Total ER Visits] )
+
+// Display folder: Wards. Format: #,0
+Total Admissions =
+CALCULATE (
+    COUNTROWS ( Admissions ),
+    USERELATIONSHIP ( Admissions[admit_date], 'Date'[date] )
+)
+
+// Display folder: Wards. Format: 0.0" days"
+Avg Length of Stay =
+AVERAGE ( Admissions[los_days] )
+
+// Display folder: Wards. Format: #,0
+Occupied Bed Days =
+SUM ( 'Daily Census'[occupied_beds] )
+
+// Display folder: Wards. Format: #,0
+Available Bed Days =
+SUM ( 'Daily Census'[bed_count] )
+
+// Display folder: Wards. Format: 0.0%
+Occupancy % =
+DIVIDE ( [Occupied Bed Days], [Available Bed Days] )
+
+// Display folder: Wards. Format: #,0
+Readmissions (30d) =
+SUM ( Admissions[readmit_30] )
+
+// Display folder: Wards. Format: 0.0%
+Readmission Rate % =
+DIVIDE ( [Readmissions (30d)], COUNT ( Admissions[readmit_30] ) )
+
+// Display folder: Trend. Format: #,0
+ER Visits PY =
+CALCULATE ( [Total ER Visits], SAMEPERIODLASTYEAR ( 'Date'[date] ) )
+
+// Display folder: Trend. Format: +0.0%;-0.0%;0.0%
+ER Visits YoY % =
+DIVIDE ( [Total ER Visits] - [ER Visits PY], [ER Visits PY] )
+
+// Display folder: Trend. Format: 0
+Avg ER Wait PY =
+CALCULATE ( [Avg ER Wait (min)], SAMEPERIODLASTYEAR ( 'Date'[date] ) )
+
+// Display folder: Trend. Format: +0" min";-0" min";0" min"
+Avg ER Wait YoY =
+IF (
+    NOT ISBLANK ( [Avg ER Wait PY] ),
+    [Avg ER Wait (min)] - [Avg ER Wait PY]
+)
+
+// Display folder: Design. Format: Text
+Occupancy Colour =
+IF ( [Occupancy %] > 0.85, "#F59E0B", "#0E9F9A" )
+
+// Display folder: Design. Format: Text
+Overview Hero Text =
+VAR admitted =
+    CALCULATE ( [Total ER Visits], 'ER Visits'[disposition] = "Admitted" )
+RETURN
+    FORMAT ( admitted, "#,0" ) & " admitted to a ward  ·  "
+        & FORMAT ( [LWBS Visits], "#,0" ) & " left without being seen"
+
+// Display folder: Design. Format: Text
+ER Hero Text =
+VAR monday_evening =
+    CALCULATE (
+        [Avg ER Wait (min)],
+        'Date'[weekday_num] = 1,
+        'ER Visits'[arrival_hour] >= 18,
+        'ER Visits'[arrival_hour] <= 21
+    )
+RETURN
+    "Monday 18:00–22:00 averages " & FORMAT ( monday_evening, "0" ) & " min  ·  "
+        & FORMAT ( [% Over 4 Hours], "0%" ) & " of visits last over 4 hours"
+
+// Display folder: Design. Format: Text
+Weekday Colour =
+IF ( SELECTEDVALUE ( 'Date'[weekday_num] ) = 5, "#F59E0B", "#0E9F9A" )
+
+// Display folder: Wards. Format: #,0
+Days Above 95% =
+CALCULATE ( COUNTROWS ( 'Daily Census' ), 'Daily Census'[occupancy] > 0.95 )
+
+// Display folder: Design. Format: Text
+Wards Hero Text =
+VAR respiratory_winter =
+    CALCULATE (
+        [Occupancy %],
+        Ward[ward_name] = "Respiratory",
+        'Date'[month_num] IN { 12, 1, 2 }
+    )
+VAR friday =
+    CALCULATE ( [Readmission Rate %], 'Date'[weekday_num] = 5 )
+RETURN
+    "Respiratory runs at " & FORMAT ( respiratory_winter, "0%" ) & " in winter  ·  "
+        & "Friday discharges: " & FORMAT ( friday, "0%" ) & " come back within 30 days"
+
+// Display folder: Design. Format: Text
+Ward Title =
+"WARD · " & UPPER ( SELECTEDVALUE ( Ward[ward_name], "ALL WARDS" ) )
+
+// Display folder: Design. Format: Text
+Hero ER Visits =
+FORMAT ( [Total ER Visits], "#,0" )
+
+// Display folder: Design. Format: Text
+Hero ER Wait =
+FORMAT ( [Avg ER Wait (min)], "0" ) & " min"
+
+// Display folder: Design. Format: Text
+Occupancy vs Target =
+FORMAT ( ( [Occupancy %] - 0.85 ) * 100, "+0.0;-0.0" ) & " pp vs 85% target"
+
+// Display folder: Design. Format: Text
+Outcome Legend =
+VAR outcome = SELECTEDVALUE ( 'ER Visits'[disposition] )
+VAR share =
+    DIVIDE (
+        [Total ER Visits],
+        CALCULATE ( [Total ER Visits], REMOVEFILTERS ( 'ER Visits'[disposition] ) )
+    )
+RETURN
+    SWITCH ( outcome, "Left Without Being Seen", "Left unseen", outcome )
+        & "  " & FORMAT ( share, "0.0%" )
+
+// Display folder: Design. Format: Text
+Wait Band Legend =
+VAR share =
+    DIVIDE (
+        [Total ER Visits],
+        CALCULATE (
+            [Total ER Visits],
+            REMOVEFILTERS ( 'ER Visits'[wait_band] ),
+            NOT ISBLANK ( 'ER Visits'[wait_band] )
+        )
+    )
+RETURN
+    SELECTEDVALUE ( 'ER Visits'[wait_band] ) & "  " & FORMAT ( share, "0.0%" )
+
+// Display folder: Design. Format: Text
+Readmission vs Target =
+FORMAT ( ( [Readmission Rate %] - 0.08 ) * 100, "+0.0;-0.0" ) & " pp vs 8% target"
+
+// Display folder: Design. Data category: Image URL
+Outcome Bar SVG =
+VAR total =
+    CALCULATE (
+        [Total ER Visits],
+        REMOVEFILTERS ( 'ER Visits'[disposition] )
+    )
+VAR s0 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[disposition] = "Discharged" ), total )
+VAR s1 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[disposition] = "Admitted" ), total )
+VAR s2 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[disposition] = "Transferred" ), total )
+VAR s3 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[disposition] = "Left Without Being Seen" ), total )
+VAR x0 = 0
+VAR x1 = x0 + s0 * 730
+VAR x2 = x1 + s1 * 730
+VAR x3 = x2 + s2 * 730
+VAR seg0 =
+    "<rect x='" & FORMAT ( x0, "0.0", "en-US" ) & "' width='" & FORMAT ( s0 * 730, "0.0", "en-US" )
+        & "' height='44' fill='%230E9F9A'/>"
+        & IF ( s0 * 730 > 56,
+            "<text x='" & FORMAT ( x0 + s0 * 730 / 2, "0.0", "en-US" )
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%23FFFFFF'>"
+                & FORMAT ( s0 * 100, "0.0", "en-US" ) & "%25</text>" )
+VAR seg1 =
+    "<rect x='" & FORMAT ( x1, "0.0", "en-US" ) & "' width='" & FORMAT ( s1 * 730, "0.0", "en-US" )
+        & "' height='44' fill='%23CDEFEA'/>"
+        & IF ( s1 * 730 > 56,
+            "<text x='" & FORMAT ( x1 + s1 * 730 / 2, "0.0", "en-US" )
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%230B2545'>"
+                & FORMAT ( s1 * 100, "0.0", "en-US" ) & "%25</text>" )
+VAR seg2 =
+    "<rect x='" & FORMAT ( x2, "0.0", "en-US" ) & "' width='" & FORMAT ( s2 * 730, "0.0", "en-US" )
+        & "' height='44' fill='%23F59E0B'/>"
+        & IF ( s2 * 730 > 56,
+            "<text x='" & FORMAT ( x2 + s2 * 730 / 2, "0.0", "en-US" )
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%23FFFFFF'>"
+                & FORMAT ( s2 * 100, "0.0", "en-US" ) & "%25</text>" )
+VAR seg3 =
+    "<rect x='" & FORMAT ( x3, "0.0", "en-US" ) & "' width='" & FORMAT ( s3 * 730, "0.0", "en-US" )
+        & "' height='44' fill='%23DC2626'/>"
+        & IF ( s3 * 730 > 56,
+            "<text x='" & FORMAT ( x3 + s3 * 730 / 2, "0.0", "en-US" )
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%23FFFFFF'>"
+                & FORMAT ( s3 * 100, "0.0", "en-US" ) & "%25</text>" )
+RETURN
+    "data:image/svg+xml;utf8,"
+        & "<svg xmlns='http://www.w3.org/2000/svg' width='730' height='44' viewBox='0 0 730 44'>"
+        & "<defs><clipPath id='c'><rect width='730' height='44' rx='22'/></clipPath></defs>"
+        & "<g clip-path='url(%23c)'>" & seg0 & seg1 & seg2 & seg3 & "</g></svg>"
+
+// Display folder: Design. Data category: Image URL
+Wait Band Bar SVG =
+VAR total =
+    CALCULATE (
+        [Total ER Visits],
+        REMOVEFILTERS ( 'ER Visits'[wait_band] ),
+        NOT ISBLANK ( 'ER Visits'[wait_band] )
+    )
+VAR s0 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[wait_band] = "0-1 h" ), total )
+VAR s1 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[wait_band] = "1-2 h" ), total )
+VAR s2 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[wait_band] = "2-3 h" ), total )
+VAR s3 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[wait_band] = "3-4 h" ), total )
+VAR s4 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[wait_band] = "4 h+" ), total )
+VAR x0 = 0
+VAR x1 = x0 + s0 * 710
+VAR x2 = x1 + s1 * 710
+VAR x3 = x2 + s2 * 710
+VAR x4 = x3 + s3 * 710
+VAR seg0 =
+    "<rect x='" & FORMAT ( x0, "0.0", "en-US" ) & "' width='" & FORMAT ( s0 * 710, "0.0", "en-US" )
+        & "' height='44' fill='%230E9F9A'/>"
+        & IF ( s0 * 710 > 56,
+            "<text x='" & FORMAT ( x0 + s0 * 710 / 2, "0.0", "en-US" )
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%23FFFFFF'>"
+                & FORMAT ( s0 * 100, "0.0", "en-US" ) & "%25</text>" )
+VAR seg1 =
+    "<rect x='" & FORMAT ( x1, "0.0", "en-US" ) & "' width='" & FORMAT ( s1 * 710, "0.0", "en-US" )
+        & "' height='44' fill='%237FD1CC'/>"
+        & IF ( s1 * 710 > 56,
+            "<text x='" & FORMAT ( x1 + s1 * 710 / 2, "0.0", "en-US" )
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%230B2545'>"
+                & FORMAT ( s1 * 100, "0.0", "en-US" ) & "%25</text>" )
+VAR seg2 =
+    "<rect x='" & FORMAT ( x2, "0.0", "en-US" ) & "' width='" & FORMAT ( s2 * 710, "0.0", "en-US" )
+        & "' height='44' fill='%23CDEFEA'/>"
+        & IF ( s2 * 710 > 56,
+            "<text x='" & FORMAT ( x2 + s2 * 710 / 2, "0.0", "en-US" )
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%230B2545'>"
+                & FORMAT ( s2 * 100, "0.0", "en-US" ) & "%25</text>" )
+VAR seg3 =
+    "<rect x='" & FORMAT ( x3, "0.0", "en-US" ) & "' width='" & FORMAT ( s3 * 710, "0.0", "en-US" )
+        & "' height='44' fill='%23F59E0B'/>"
+        & IF ( s3 * 710 > 56,
+            "<text x='" & FORMAT ( x3 + s3 * 710 / 2, "0.0", "en-US" )
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%23FFFFFF'>"
+                & FORMAT ( s3 * 100, "0.0", "en-US" ) & "%25</text>" )
+VAR seg4 =
+    "<rect x='" & FORMAT ( x4, "0.0", "en-US" ) & "' width='" & FORMAT ( s4 * 710, "0.0", "en-US" )
+        & "' height='44' fill='%23DC2626'/>"
+        & IF ( s4 * 710 > 56,
+            "<text x='" & FORMAT ( x4 + s4 * 710 / 2, "0.0", "en-US" )
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%23FFFFFF'>"
+                & FORMAT ( s4 * 100, "0.0", "en-US" ) & "%25</text>" )
+RETURN
+    "data:image/svg+xml;utf8,"
+        & "<svg xmlns='http://www.w3.org/2000/svg' width='710' height='44' viewBox='0 0 710 44'>"
+        & "<defs><clipPath id='c'><rect width='710' height='44' rx='22'/></clipPath></defs>"
+        & "<g clip-path='url(%23c)'>" & seg0 & seg1 & seg2 & seg3 & seg4 & "</g></svg>"
+
+// Display folder: Design. Data category: Image URL
+Occupancy Bar SVG =
+VAR v = MIN ( [Occupancy %], 1 )
+VAR w = v * 710
+VAR tx = 0.85 * 710
+RETURN
+    "data:image/svg+xml;utf8,"
+        & "<svg xmlns='http://www.w3.org/2000/svg' width='710' height='62' viewBox='0 0 710 62'>"
+        & "<rect y='4' width='710' height='30' rx='15' fill='%231B3A63'/>"
+        & "<rect y='4' width='" & FORMAT ( w, "0.0", "en-US" ) & "' height='30' rx='15' fill='%230E9F9A'/>"
+        & "<text x='" & FORMAT ( w - 12, "0.0", "en-US" ) & "' y='25' text-anchor='end' font-family='Segoe UI' font-weight='600' font-size='15' fill='white'>"
+        & FORMAT ( v * 100, "0.0", "en-US" ) & "%25</text>"
+        & "<rect x='" & FORMAT ( tx - 1.5, "0.0", "en-US" ) & "' y='0' width='3' height='38' fill='%23F59E0B'/>"
+        & "<text x='" & FORMAT ( tx, "0.0", "en-US" ) & "' y='56' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='13' fill='%23F59E0B'>85%25 target</text></svg>"

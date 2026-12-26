@@ -1,0 +1,47 @@
+Outcome Bar SVG =  // A measure that returns a picture: on Measure tools, set its Data category to Image URL
+VAR total =  // The total: all the visits in the selected year
+    CALCULATE (  // Work out the number again, with different filters
+        [Total ER Visits],  // What to work out: the number of ER visits
+        REMOVEFILTERS ( 'ER Visits'[disposition] )  // Ignore any filter on disposition, so we always get the whole total
+    )  // End of the calculation
+VAR s0 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[disposition] = "Discharged" ), total )  // The share of “Discharged”, from 0 to 1
+VAR s1 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[disposition] = "Admitted" ), total )  // The share of “Admitted”, from 0 to 1
+VAR s2 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[disposition] = "Transferred" ), total )  // The share of “Transferred”, from 0 to 1
+VAR s3 = DIVIDE ( CALCULATE ( [Total ER Visits], 'ER Visits'[disposition] = "Left Without Being Seen" ), total )  // The share of “Left Without Being Seen”, from 0 to 1
+VAR x0 = 0  // The first part starts at the left edge
+VAR x1 = x0 + s0 * 730  // Part 2 starts where the part before it ends (its start plus its width)
+VAR x2 = x1 + s1 * 730  // Part 3 starts where the part before it ends (its start plus its width)
+VAR x3 = x2 + s2 * 730  // Part 4 starts where the part before it ends (its start plus its width)
+VAR seg0 =  // The drawing of part 1, written as SVG text
+    "<rect x='" & FORMAT ( x0, "0.0", "en-US" ) & "' width='" & FORMAT ( s0 * 730, "0.0", "en-US" )  // A rectangle: its left edge and width (en-US, because SVG needs a decimal point)
+        & "' height='44' fill='%230E9F9A'/>"  // Its height (44 pixels) and color (#0E9F9A; in an SVG measure, # is written as %23)
+        & IF ( s0 * 730 > 56,  // Only write the percentage when the part is wider than 56 pixels
+            "<text x='" & FORMAT ( x0 + s0 * 730 / 2, "0.0", "en-US" )  // The percentage: placed in the middle of the part
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%23FFFFFF'>"  // Its height on the bar, font, size and color (#FFFFFF)
+                & FORMAT ( s0 * 100, "0.0", "en-US" ) & "%25</text>" )  // The share as a percentage with one decimal (the % sign is written as %25)
+VAR seg1 =  // The drawing of part 2, written as SVG text
+    "<rect x='" & FORMAT ( x1, "0.0", "en-US" ) & "' width='" & FORMAT ( s1 * 730, "0.0", "en-US" )  // A rectangle: its left edge and width (en-US, because SVG needs a decimal point)
+        & "' height='44' fill='%23CDEFEA'/>"  // Its height (44 pixels) and color (#CDEFEA; in an SVG measure, # is written as %23)
+        & IF ( s1 * 730 > 56,  // Only write the percentage when the part is wider than 56 pixels
+            "<text x='" & FORMAT ( x1 + s1 * 730 / 2, "0.0", "en-US" )  // The percentage: placed in the middle of the part
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%230B2545'>"  // Its height on the bar, font, size and color (#0B2545)
+                & FORMAT ( s1 * 100, "0.0", "en-US" ) & "%25</text>" )  // The share as a percentage with one decimal (the % sign is written as %25)
+VAR seg2 =  // The drawing of part 3, written as SVG text
+    "<rect x='" & FORMAT ( x2, "0.0", "en-US" ) & "' width='" & FORMAT ( s2 * 730, "0.0", "en-US" )  // A rectangle: its left edge and width (en-US, because SVG needs a decimal point)
+        & "' height='44' fill='%23F59E0B'/>"  // Its height (44 pixels) and color (#F59E0B; in an SVG measure, # is written as %23)
+        & IF ( s2 * 730 > 56,  // Only write the percentage when the part is wider than 56 pixels
+            "<text x='" & FORMAT ( x2 + s2 * 730 / 2, "0.0", "en-US" )  // The percentage: placed in the middle of the part
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%23FFFFFF'>"  // Its height on the bar, font, size and color (#FFFFFF)
+                & FORMAT ( s2 * 100, "0.0", "en-US" ) & "%25</text>" )  // The share as a percentage with one decimal (the % sign is written as %25)
+VAR seg3 =  // The drawing of part 4, written as SVG text
+    "<rect x='" & FORMAT ( x3, "0.0", "en-US" ) & "' width='" & FORMAT ( s3 * 730, "0.0", "en-US" )  // A rectangle: its left edge and width (en-US, because SVG needs a decimal point)
+        & "' height='44' fill='%23DC2626'/>"  // Its height (44 pixels) and color (#DC2626; in an SVG measure, # is written as %23)
+        & IF ( s3 * 730 > 56,  // Only write the percentage when the part is wider than 56 pixels
+            "<text x='" & FORMAT ( x3 + s3 * 730 / 2, "0.0", "en-US" )  // The percentage: placed in the middle of the part
+                & "' y='28' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='16' fill='%23FFFFFF'>"  // Its height on the bar, font, size and color (#FFFFFF)
+                & FORMAT ( s3 * 100, "0.0", "en-US" ) & "%25</text>" )  // The share as a percentage with one decimal (the % sign is written as %25)
+RETURN  // Put the picture together and return it
+    "data:image/svg+xml;utf8,"  // Tells Power BI that this text is an SVG picture
+        & "<svg xmlns='http://www.w3.org/2000/svg' width='730' height='44' viewBox='0 0 730 44'>"  // Start the picture: 730 by 44 pixels
+        & "<defs><clipPath id='c'><rect width='730' height='44' rx='22'/></clipPath></defs>"  // A rounded shape that will cut off the corners of the bar
+        & "<g clip-path='url(%23c)'>" & seg0 & seg1 & seg2 & seg3 & "</g></svg>"  // Draw all the parts inside the rounded shape, then end the picture

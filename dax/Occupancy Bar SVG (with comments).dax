@@ -1,0 +1,13 @@
+Occupancy Bar SVG =  // A measure that returns a picture: on Measure tools, set its Data category to Image URL
+VAR v = MIN ( [Occupancy %], 1 )  // The value to show: Occupancy %, never more than 100%
+VAR w = v * 710  // How wide the filled part is (the full bar is 710 pixels)
+VAR tx = 0.85 * 710  // Where the target line goes (0.85 of the bar's width)
+RETURN  // Put the picture together and return it
+    "data:image/svg+xml;utf8,"  // Tells Power BI that this text is an SVG picture
+        & "<svg xmlns='http://www.w3.org/2000/svg' width='710' height='62' viewBox='0 0 710 62'>"  // Start the picture: 710 by 62 pixels
+        & "<rect y='4' width='710' height='30' rx='15' fill='%231B3A63'/>"  // The empty bar, in dark blue with round ends
+        & "<rect y='4' width='" & FORMAT ( w, "0.0", "en-US" ) & "' height='30' rx='15' fill='%230E9F9A'/>"  // The filled part on top of it, in teal
+        & "<text x='" & FORMAT ( w - 12, "0.0", "en-US" ) & "' y='25' text-anchor='end' font-family='Segoe UI' font-weight='600' font-size='15' fill='white'>"  // The percentage: at the end of the filled part, in white
+        & FORMAT ( v * 100, "0.0", "en-US" ) & "%25</text>"  // The value as a percentage with one decimal (the % sign is written as %25)
+        & "<rect x='" & FORMAT ( tx - 1.5, "0.0", "en-US" ) & "' y='0' width='3' height='38' fill='%23F59E0B'/>"  // The target line: 3 pixels wide, in amber
+        & "<text x='" & FORMAT ( tx, "0.0", "en-US" ) & "' y='56' text-anchor='middle' font-family='Segoe UI' font-weight='600' font-size='13' fill='%23F59E0B'>85%25 target</text></svg>"  // The target's label under the line, then end the picture
